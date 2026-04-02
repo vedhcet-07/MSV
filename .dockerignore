@@ -1,0 +1,42 @@
+# Git
+.git
+.gitignore
+
+# Python caches
+__pycache__
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache
+.mypy_cache
+*.egg-info
+dist/
+build/
+.venv/
+venv/
+
+# Secrets — NEVER bake these into the image
+.env
+.env.*
+*.env
+
+# Frontend (built separately on Vercel)
+dashboard-react/
+
+# Dev/test files
+tests/
+test_*.py
+*.md
+*.resolved
+*.log
+demo/
+scripts/
+supabase/
+assets/
+python_package/
+vscode-extension/
+
+# IDE
+.claude/
+.butterfence/
+.agents/

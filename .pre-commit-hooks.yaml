@@ -1,0 +1,11 @@
+- id: butterfence-scan
+  name: ButterFence Security Scan
+  description: Scan code, IaC, and IAM policies for security vulnerabilities
+  entry: bf-cloud
+  language: python
+  types: [file]
+  files: \.(py|tf|ya?ml|json)$
+  args: ["scan", "--local"]
+  pass_filenames: false
+  always_run: false
+  require_serial: false

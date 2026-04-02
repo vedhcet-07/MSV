@@ -1,0 +1,58 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "butterfence-cloud"
+version = "0.1.0"
+description = "ButterFence Cloud — lightweight client and local engine for AWS security scanning"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+authors = [{ name = "ButterFence", email = "security@butterfence.io" }]
+keywords = ["security", "aws", "iac", "iam", "cloud", "devsecops"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Security",
+    "Topic :: Software Development :: Quality Assurance",
+]
+
+# Minimal runtime deps — keep the package lightweight for CI/CD use
+dependencies = [
+    "httpx>=0.27",    # async HTTP for remote client
+    "pyyaml>=6",      # config parsing
+    "rich>=13",       # formatted output in CLI usage
+]
+
+[project.optional-dependencies]
+# Pull in the full IaC scanner for local-only ("offline") engine mode
+engine = [
+    "butterfence>=0.4.0",
+]
+# MCP server for Claude Code / Claude Desktop
+mcp = [
+    "mcp>=1.0",
+]
+dev = [
+    "pytest>=8",
+    "pytest-asyncio>=0.23",
+    "respx>=0.21",    # mock httpx calls in tests
+]
+
+[project.scripts]
+bf-cloud = "butterfence_cloud.__main__:main"
+bf-mcp   = "butterfence_cloud.mcp_server:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["butterfence_cloud"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"

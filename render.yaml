@@ -1,0 +1,49 @@
+# ── ButterFence Cloud — Render Blueprint ───────────────────────────────────────
+# Docs: https://render.com/docs/blueprint-spec
+# Deploy: connect this repo on render.com and select this file
+# ──────────────────────────────────────────────────────────────────────────────
+
+services:
+  # ── FastAPI Backend ─────────────────────────────────────────────────────────
+  - type: web
+    name: butterfence-api
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+
+    # Render's free tier works, upgrade to "starter" for always-on
+    plan: starter
+
+    # Render health-check — must return 2xx from /health
+    healthCheckPath: /health
+
+    # Auto-deploy on every push to main
+    autoDeploy: true
+    branch: main
+
+    # ── Environment Variables ─────────────────────────────────────────────────
+    # Set sensitive values (AWS keys, Supabase) via the Render dashboard.
+    # Non-secret defaults are listed here for clarity.
+    envVars:
+      # LLM
+      - key: LLM_PROVIDER
+        value: bedrock
+      - key: BEDROCK_MODEL_ID
+        value: us.meta.llama3-3-70b-instruct-v1:0
+      - key: AWS_DEFAULT_REGION
+        value: us-east-1
+
+      # These MUST be added as secrets in the Render dashboard (not here!):
+      # AWS_ACCESS_KEY_ID       → Render dashboard → Environment → Secret
+      # AWS_SECRET_ACCESS_KEY   → Render dashboard → Environment → Secret
+      # SUPABASE_URL            → Render dashboard → Environment → Secret
+      # SUPABASE_ANON_KEY       → Render dashboard → Environment → Secret
+      # SUPABASE_SERVICE_KEY    → Render dashboard → Environment → Secret
+
+      # IAM mock mode — set to "0" to use live AWS IAM, "1" for mock
+      - key: IAM_MOCK
+        value: "1"
+
+      # CORS — set to your Vercel frontend URL after deploying the dashboard
+      - key: CORS_ORIGINS
+        value: "https://butterfence.vercel.app,http://localhost:5173"

@@ -1,0 +1,103 @@
+{
+  "_comment": "ButterFence Demo — Intentionally Vulnerable AWS IAM Policy. DO NOT apply to real infrastructure.",
+  "_findings": [
+    "CRITICAL: Wildcard Action (* allows all API calls in the account)",
+    "HIGH:     Wildcard Resource (* applies to every resource in every service)",
+    "HIGH:     No Condition block — no MFA enforcement, no IP restriction",
+    "MEDIUM:   NotPrincipal / NotAction are absent — policy is fully positive-allow",
+    "MEDIUM:   No tag-based access control (ABAC) — violates least-privilege"
+  ],
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "_comment_1": "FINDING 1 (CRITICAL): Statement Effect=Allow with Action=* grants FULL admin access.",
+      "Sid": "FullAdminAccess",
+      "Effect": "Allow",
+      "Action": "*",
+      "Resource": "*"
+    },
+    {
+      "_comment_2": "FINDING 2 (HIGH): Allows assume-role from ANY principal — privilege escalation via cross-account role chaining.",
+      "Sid": "OpenAssumeRole",
+      "Effect": "Allow",
+      "Action": "sts:AssumeRole",
+      "Principal": "*",
+      "Resource": "*"
+    },
+    {
+      "_comment_3": "FINDING 3 (HIGH): Allows passrole to ANY service — any Lambda/EC2 can inherit this admin policy.",
+      "Sid": "WildcardPassRole",
+      "Effect": "Allow",
+      "Action": "iam:PassRole",
+      "Resource": "*"
+    },
+    {
+      "_comment_4": "FINDING 4 (HIGH): Allows IAM key creation for any user — attacker can create persistent credentials.",
+      "Sid": "CreateAccessKeysForAnyUser",
+      "Effect": "Allow",
+      "Action": [
+        "iam:CreateAccessKey",
+        "iam:DeleteAccessKey",
+        "iam:ListAccessKeys",
+        "iam:UpdateAccessKey"
+      ],
+      "Resource": "*"
+    },
+    {
+      "_comment_5": "FINDING 5 (HIGH): Allows S3 DeleteObject on every bucket — ransomware / data-destruction risk.",
+      "Sid": "WildcardS3Delete",
+      "Effect": "Allow",
+      "Action": [
+        "s3:DeleteObject",
+        "s3:DeleteObjectVersion",
+        "s3:DeleteBucket"
+      ],
+      "Resource": "*"
+    },
+    {
+      "_comment_6": "FINDING 6 (MEDIUM): Allows disabling CloudTrail logging — attacker can blind audit logs.",
+      "Sid": "StopCloudTrail",
+      "Effect": "Allow",
+      "Action": [
+        "cloudtrail:StopLogging",
+        "cloudtrail:DeleteTrail",
+        "cloudtrail:UpdateTrail"
+      ],
+      "Resource": "*"
+    },
+    {
+      "_comment_7": "FINDING 7 (MEDIUM): Allows KMS key scheduling for deletion — encrypted data permanently destroyed.",
+      "Sid": "DestroyKMSKeys",
+      "Effect": "Allow",
+      "Action": [
+        "kms:ScheduleKeyDeletion",
+        "kms:DisableKey",
+        "kms:DeleteImportedKeyMaterial"
+      ],
+      "Resource": "*"
+    },
+    {
+      "_comment_8": "FINDING 8 (MEDIUM): Allows EC2 security group rules modification — attacker can open ports.",
+      "Sid": "MutateSecurityGroups",
+      "Effect": "Allow",
+      "Action": [
+        "ec2:AuthorizeSecurityGroupIngress",
+        "ec2:AuthorizeSecurityGroupEgress",
+        "ec2:RevokeSecurityGroupIngress",
+        "ec2:CreateSecurityGroup"
+      ],
+      "Resource": "*"
+    },
+    {
+      "_comment_9": "FINDING 9 (LOW): Allows Lambda function URL creation without auth — public trigger.",
+      "Sid": "CreatePublicLambdaUrl",
+      "Effect": "Allow",
+      "Action": [
+        "lambda:CreateFunctionUrlConfig",
+        "lambda:UpdateFunctionUrlConfig",
+        "lambda:AddPermission"
+      ],
+      "Resource": "*"
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+name: "ButterFence Cloud Security Scan"
+description: "Scan code, IaC (Terraform/CloudFormation), and IAM policies with ButterFence Cloud. Fails the workflow when findings meet or exceed the configured severity threshold."
+
+branding:
+  icon: shield
+  color: orange
+
+inputs:
+  api-key:
+    description: "ButterFence Cloud API key (store as a GitHub secret)"
+    required: true
+  base-url:
+    description: "ButterFence Cloud API base URL (e.g. https://api.butterfence.com)"
+    required: true
+  fail-on:
+    description: "Minimum severity level that causes the action to fail: LOW | MEDIUM | HIGH | CRITICAL"
+    required: false
+    default: "CRITICAL"
+  scan-path:
+    description: "Path to scan (relative to the repo root). Defaults to the entire repo."
+    required: false
+    default: "."
+  output-format:
+    description: "Output format: table | json"
+    required: false
+    default: "table"
+  max-findings:
+    description: "Maximum number of findings to return (1-50)"
+    required: false
+    default: "50"
+
+outputs:
+  total-findings:
+    description: "Total number of findings found"
+  critical-count:
+    description: "Number of CRITICAL findings"
+  high-count:
+    description: "Number of HIGH findings"
+  passed:
+    description: "true if no findings at or above fail-on severity, false otherwise"
+
+runs:
+  using: "docker"
+  image: "Dockerfile"
+  env:
+    BF_API_KEY: ${{ inputs.api-key }}
+    BF_BASE_URL: ${{ inputs.base-url }}
+    BF_FAIL_ON: ${{ inputs.fail-on }}
+    BF_SCAN_PATH: ${{ inputs.scan-path }}
+    BF_OUTPUT_FORMAT: ${{ inputs.output-format }}
+    BF_MAX_FINDINGS: ${{ inputs.max-findings }}

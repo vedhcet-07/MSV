@@ -1,0 +1,81 @@
+
+# ButterFence — Org Policy Example
+# Apply this file via:  POST /api/org/config
+# Or place it as org-policy.yaml in your project root and reference it via CLI.
+#
+# This demo represents "Acme Corp" configuration.
+
+# Organisation identifier (injected into every AI analysis prompt)
+org_name: "Acme Corp"
+
+# Primary language of the codebase
+language: "python"
+
+# ─── Banned patterns ─────────────────────────────────────────────────────────
+# Any regex match in code OR IaC files triggers a HIGH or CRITICAL finding.
+banned_patterns:
+  - "TODO.*security"           # stale security TODOs
+  - "password\\s*=\\s*['\"][^'\"]{4,}" # hardcoded passwords
+  - "AKIA[0-9A-Z]{16}"         # AWS access key IDs
+  - "eval\\s*\\("              # dangerous eval()
+  - "shell\\s*=\\s*True"       # subprocess shell injection risk
+
+# ─── Approved libraries ───────────────────────────────────────────────────────
+# These packages are whitelisted in the supply-chain scanner.
+approved_libraries:
+  - boto3
+  - requests
+  - pydantic
+  - fastapi
+  - supabase
+  - python-jose
+
+# ─── Custom rules ─────────────────────────────────────────────────────────────
+# Each rule is applied across matching files via the scanner.
+custom_rules:
+  - name: no-print-in-prod
+    files: "src/**/*.py"
+    pattern: "^\\s*print\\s*\\("
+    severity: LOW
+    message: "Use logger instead of print() in production code"
+
+  - name: no-admin-wildcard-terraform
+    files: "**/*.tf"
+    pattern: "Action\\s*=\\s*\"\\*\""
+    severity: CRITICAL
+    message: "Terraform IAM policy must not use Action='*'"
+
+  - name: no-public-s3-acl
+    files: "**/*.tf"
+    pattern: "acl\\s*=\\s*\"public-read"
+    severity: CRITICAL
+    message: "S3 bucket must not use public-read ACL"
+
+  - name: no-hardcoded-db-url
+    files: "**/*.{py,js,ts,env}"
+    pattern: "postgresql://[^:]+:[^@]+@"
+    severity: HIGH
+    message: "Database URL with credentials must not be hardcoded"
+
+  - name: no-insecure-hash-passwords
+    files: "**/*.py"
+    pattern: "hashlib\\.(md5|sha1)\\("
+    severity: HIGH
+    message: "Use bcrypt or argon2 for password hashing, not MD5/SHA1"
+
+# ─── Severity overrides ───────────────────────────────────────────────────────
+# Promote or demote default severity for specific finding titles.
+# Key: finding title prefix, Value: new severity.
+severity_overrides:
+  "S3 bucket not encrypted": CRITICAL   # Acme has PCI data in S3
+  "VPC flow logs disabled": HIGH         # Acme requires network audit
+  "S3 versioning not enabled": LOW       # Acme dev buckets exempt this
+
+# ─── Coding style notes ───────────────────────────────────────────────────────
+# Injected verbatim into LLM prompts. Be concise.
+coding_style_notes: |
+  Acme Corp uses Python 3.12 with strict type hints.
+  All secrets must be loaded from AWS Secrets Manager or Supabase Vault — never from env vars directly.
+  All S3 operations must use SSE-KMS with the key alias/acme-master.
+  IAM roles must follow the naming convention: acme-{service}-{env}-role.
+  All Terraform resources must include tags: { Env, Project, Owner, CostCenter }.

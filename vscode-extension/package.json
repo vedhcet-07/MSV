@@ -1,0 +1,147 @@
+{
+  "name": "butterfence",
+  "displayName": "ButterFence Security Scanner",
+  "description": "Scan code, IaC (Terraform/CloudFormation), and IAM policies for security vulnerabilities directly in VS Code.",
+  "version": "0.1.0",
+  "publisher": "butterfence",
+  "license": "MIT",
+  "icon": "images/icon.png",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Linters",
+    "Other"
+  ],
+  "keywords": [
+    "security",
+    "aws",
+    "iac",
+    "terraform",
+    "devsecops",
+    "cloud"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/vedhcet-07/ButterFence-AWS"
+  },
+  "activationEvents": [
+    "onLanguage:python",
+    "onLanguage:terraform",
+    "onLanguage:yaml",
+    "onLanguage:json"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "butterfence.scanFile",
+        "title": "ButterFence: Scan Current File",
+        "icon": "$(shield)"
+      },
+      {
+        "command": "butterfence.scanWorkspace",
+        "title": "ButterFence: Scan Workspace",
+        "icon": "$(search)"
+      },
+      {
+        "command": "butterfence.clearDiagnostics",
+        "title": "ButterFence: Clear Findings"
+      },
+      {
+        "command": "butterfence.showOutput",
+        "title": "ButterFence: Show Output Panel"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "butterfence.scanFile",
+          "group": "navigation",
+          "when": "resourceExtname =~ /\\.(py|tf|ya?ml|json)$/"
+        }
+      ],
+      "explorer/context": [
+        {
+          "command": "butterfence.scanFile",
+          "group": "security",
+          "when": "resourceExtname =~ /\\.(py|tf|ya?ml|json)$/"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "ButterFence",
+      "properties": {
+        "butterfence.apiBaseUrl": {
+          "type": "string",
+          "default": "https://api.butterfence.com",
+          "description": "ButterFence Cloud API base URL"
+        },
+        "butterfence.apiKey": {
+          "type": "string",
+          "default": "",
+          "description": "ButterFence Cloud API key (leave empty to use BF_API_KEY environment variable)"
+        },
+        "butterfence.mode": {
+          "type": "string",
+          "enum": ["remote", "local"],
+          "default": "remote",
+          "description": "Scan mode: 'remote' sends files to the API, 'local' requires bf-cloud CLI installed"
+        },
+        "butterfence.failOnSeverity": {
+          "type": "string",
+          "enum": ["CRITICAL", "HIGH", "MEDIUM", "LOW"],
+          "default": "HIGH",
+          "description": "Minimum severity level to highlight as an error (vs warning)"
+        },
+        "butterfence.autoScanOnSave": {
+          "type": "boolean",
+          "default": false,
+          "description": "Automatically scan the current file when it is saved"
+        },
+        "butterfence.maxFindings": {
+          "type": "number",
+          "default": 50,
+          "minimum": 1,
+          "maximum": 50,
+          "description": "Maximum number of findings to display per scan"
+        }
+      }
+    },
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "butterfence-sidebar",
+          "title": "ButterFence",
+          "icon": "images/icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "butterfence-sidebar": [
+        {
+          "id": "butterfence.findingsView",
+          "name": "Findings",
+          "icon": "images/icon.svg"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "lint": "eslint src --ext ts",
+    "package": "vsce package"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@types/vscode": "^1.85.0",
+    "typescript": "^5.3.0",
+    "@typescript-eslint/eslint-plugin": "^7.0.0",
+    "@typescript-eslint/parser": "^7.0.0",
+    "eslint": "^8.0.0",
+    "@vscode/vsce": "^2.24.0"
+  },
+  "dependencies": {}
+}

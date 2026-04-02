@@ -1,0 +1,75 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >
+  ButterFence Demo — Intentionally Vulnerable CloudFormation Template.
+  DO NOT deploy to real infrastructure.
+
+Resources:
+  # FINDING 1 (CRITICAL): S3 BlockPublicAcls=false
+  # FINDING 2 (CRITICAL): BlockPublicPolicy=false
+  DemoBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: acme-cf-demo
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: false           # CRITICAL
+        BlockPublicPolicy: false         # CRITICAL
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: false     # CRITICAL
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+
+  # FINDING 3 (CRITICAL): RDS publicly accessible
+  # FINDING 4 (HIGH): RDS storage not encrypted
+  DemoDatabase:
+    Type: AWS::RDS::DBInstance
+    DeletionPolicy: Delete              # MEDIUM: DeletionPolicy=Delete
+    Properties:
+      DBInstanceClass: db.t3.micro
+      Engine: mysql
+      MasterUsername: admin
+      MasterUserPassword: "hardcoded123"
+      PubliclyAccessible: true          # CRITICAL
+      StorageEncrypted: false           # HIGH
+      AllocatedStorage: 20
+
+  # FINDING 5 (CRITICAL): IAM policy with wildcard Action
+  DemoAdminRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: DemoAdminRole
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: ec2.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: AdminPolicy
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: "*"             # CRITICAL: wildcard action
+                Resource: "*"
+
+  # FINDING 6 (HIGH): Lambda URL with no authorization
+  DemoLambdaUrl:
+    Type: AWS::Lambda::Url
+    Properties:
+      TargetFunctionArn: !GetAtt DemoFunction.Arn
+      AuthorizationType: NONE           # HIGH: unauthenticated
+
+  DemoFunction:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: acme-demo-fn
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt DemoAdminRole.Arn
+      Code:
+        ZipFile: |
+          def handler(event, context):
+              return {"statusCode": 200}
